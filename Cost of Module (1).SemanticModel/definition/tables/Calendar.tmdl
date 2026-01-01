@@ -1,0 +1,75 @@
+table Calendar
+	lineageTag: 6abed3cc-984f-4b64-9657-5e45cacb3ad7
+
+	column Date
+		formatString: Long Date
+		lineageTag: 33012dba-0bf2-4156-86a6-50777ae7d8d8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: 7f284135-8786-4464-a81f-e0787816400e
+			defaultHierarchy: LocalDateTable_f301dc08-c2f5-4b68-baf2-98117614766d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		formatString: 0
+		lineageTag: 5150622e-2ec1-488d-8ee8-efb3710a356c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = User
+
+	column 'Month No.'
+		formatString: 0
+		lineageTag: 9aabf394-1d1d-42f3-94ed-83703cc6ec13
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month No.]
+
+		annotation SummarizationSetBy = User
+
+	column MonthName
+		lineageTag: fa6672e2-39d3-426d-8aac-555fba483a5a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthName]
+		sortByColumn: 'Month No.'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendar = calculated
+		mode: import
+		source = ```
+				
+				Var _Min = 
+				MINX(
+				    UNION(
+				    SELECTCOLUMNS('Total Design Cost',"Date",'Total Design Cost'[Date]),
+				    SELECTCOLUMNS('Total Field Cost',"Date",'Total Field Cost'[Date]),
+				    SELECTCOLUMNS('Srap Total Cost',"Date",'Srap Total Cost'[FileDate])),[Date])
+				
+				Var _Max = 
+				MAXX(
+				    UNION(
+				        SELECTCOLUMNS('Total Design Cost',"Date",'Total Design Cost'[Date]),
+				        SELECTCOLUMNS('Total Field Cost',"Date",'Total Field Cost'[Date]),
+				        SELECTCOLUMNS('Srap Total Cost',"Date",'Srap Total Cost'[FileDate])),[Date])
+				
+				RETURN
+				ADDCOLUMNS(
+				CALENDAR(_Min,_Max),
+				"Year",YEAR([Date]),
+				"MonthName" ,FORMAT([Date],"MMMM"),
+				"Month No.", MONTH([Date]))
+				
+				```
+
+	annotation PBI_Id = 62c98dfc02784905a6bf4f0813bec637
+

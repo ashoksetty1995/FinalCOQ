@@ -1,0 +1,109 @@
+table 'Srap Total Cost'
+	lineageTag: cd0ed741-e010-4ce3-b819-4ca81be914da
+
+	column Date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 56cab83c-c384-461e-bd7f-02af7c90cec9
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: 7071013c-1a04-4357-852a-7e1efe15fc6e
+			defaultHierarchy: LocalDateTable_1f389d38-7f12-45b0-a338-dcddf909a3b6.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column FileDate
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 5f877545-cb76-48a5-a3ee-1351f5ebf418
+		summarizeBy: none
+		sourceColumn: FileDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Project Location'
+		dataType: string
+		lineageTag: 6445dbe6-3d84-4b53-8419-3c5967434b97
+		summarizeBy: none
+		sourceColumn: Project Location
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category Type'
+		dataType: string
+		lineageTag: b5ea606a-d913-42f4-9171-e60c7208de3d
+		summarizeBy: none
+		sourceColumn: Category Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Hours'
+		dataType: double
+		lineageTag: 2e0732ce-1160-4bce-acbf-f227ac1f815a
+		summarizeBy: sum
+		sourceColumn: Total Hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Rate
+		dataType: int64
+		formatString: 0
+		lineageTag: 49208e79-c3ed-438f-a366-94781cba46d7
+		summarizeBy: sum
+		sourceColumn: Rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Scrap Cost'
+		dataType: double
+		lineageTag: c6e0255b-24e4-4ce3-a670-a1e8ff72ce93
+		summarizeBy: sum
+		sourceColumn: Scrap Cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Srap Total Cost' = m
+		mode: import
+		source = ```
+				let
+				    Source = Table.Combine({ScrapCY, SrapPY, #"Srap Prior Year"}),
+				    #"Unpivoted Only Selected Columns" = Table.Unpivot(Source, {"File Date", "FileDate2", "FileDate3", "FileDate4", "FileDate5", "FileDate6", "FileDate7", "FileDate8", "FileDate9", "FileDate10", "FileDate11", "FileDate12"}, "Attribute", "Value"),
+				    #"Removed Columns" = Table.RemoveColumns(#"Unpivoted Only Selected Columns",{"Attribute"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"Value", "FileDate"}}),
+				    #"Filtered Hidden Files1" = Table.SelectRows(#"Renamed Columns", each [Attributes]?[Hidden]? <> true),
+				    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File (8)", each #"Transform File (8)"([Content])),
+				    #"Removed Other Columns1" = Table.SelectColumns(#"Invoke Custom Function1",{"Date", "FileDate", "Transform File (8)"}),
+				    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File (8)", Table.ColumnNames(#"Transform File (8)"(#"Sample File (8)"))),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Month", type any}, {"Project Location", type any}, {"Category Type", type any}, {"Hours", type any}}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Changed Type",{"Month"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Removed Columns1",{{"Project Location", type text}, {"Category Type", type text}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type1", "Total Hours", each if Date.Year([FileDate])= Date.Year(List.Max(#"Changed Type1"[FileDate])) then 
+				[Hours]+10 else 
+				if Date.Year([FileDate])= Date.Year(List.Max(#"Changed Type1"[FileDate]))-1 then [Hours]+5 else
+				if Date.Year([FileDate])= Date.Year(List.Max(#"Changed Type1"[FileDate]))-2 then [Hours]+30 else null),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Added Custom",{"Hours"}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Removed Columns2",{{"Total Hours", type number}}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Changed Type2",{{"Category Type", Text.Trim, type text}, {"Project Location", Text.Trim, type text}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Trimmed Text", {"Category Type"}, #"Conversion Rate", {"Category Type"}, "Conversion Rate", JoinKind.LeftOuter),
+				    #"Expanded Conversion Rate" = Table.ExpandTableColumn(#"Merged Queries", "Conversion Rate", {"Rate"}, {"Rate"}),
+				    #"Added Custom1" = Table.AddColumn(#"Expanded Conversion Rate", "Scrap Cost", each [Total Hours]*[Rate]),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Added Custom1",{{"Scrap Cost", type number}})
+				in
+				    #"Changed Type3"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

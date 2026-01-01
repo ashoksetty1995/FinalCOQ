@@ -1,0 +1,737 @@
+expression Parameter1 = #"Sample File" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: 432e51eb-4ffd-4866-97b3-43d4d3daecf5
+	queryGroup: 'Transform File from DesignCY\Helper Queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Binary
+
+expression Parameter2 = #"Sample File (2)" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File (2)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: 3ea55594-8a85-4662-9251-ecbd30e3cb46
+	queryGroup: 'Transform File from DesignPY\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression Parameter3 = #"Sample File (3)" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File (3)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: e4c52505-c2f1-41e9-b03a-8c57a73885a9
+	queryGroup: 'Transform File from Design Prior Year\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform Sample File' =
+		let
+		    Source = Excel.Workbook(Parameter1, null, true),
+		    Apr_Sheet = Source{[Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Apr_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Month", type date}, {"Project Location", type text}, {"Category Type", type text}, {"Hours", type number}})
+		in
+		    #"Changed Type"
+	lineageTag: aa690d0d-c06c-448a-abee-5d8eb726039b
+	queryGroup: 'Transform File from DesignCY'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Sample File' =
+		let
+		    Source = Folder.Files("C:\Users\007136\Desktop\COQ\REDESIGN\Current Year"),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+		    #"Extracted Text Between Delimiters" = Table.TransformColumns(#"Removed Other Columns", {{"Name", each Text.BetweenDelimiters(_, " ", "."), type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Extracted Text Between Delimiters",{{"Name", Text.Trim, type text}}),
+		    #"Added Custom" = Table.AddColumn(#"Trimmed Text", "Year", each Date.Year( DateTime.LocalNow())),
+		    #"Added Conditional Column" = Table.AddColumn(#"Added Custom", "Month No.", each if [Name] = "Jan" then 1 else if [Name] = "Feb" then 2 else if [Name] = "Mar" then 3 else if [Name] = "Apr" then 4 else if [Name] = "May" then 5 else if [Name] = "Jun" then 6 else if [Name] = "Jul" then 7 else if [Name] = "Aug" then 8 else if [Name] = "Sep" then 9 else if [Name] = "Oct" then 10 else if [Name] = "Nov" then 11 else if [Name] = "Dec" then 12 else 13),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Conditional Column",{{"Year", Int64.Type}, {"Month No.", Int64.Type}}),
+		    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Date", each #date([Year],[#"Month No."],1)),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Date", type date}}),
+		    Navigation1 = #"Changed Type1"{0}[Content]
+		in
+		    Navigation1
+	lineageTag: d280707d-0caf-4147-a6b3-e79697147eaf
+	queryGroup: 'Transform File from DesignCY\Helper Queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform File' =
+		let
+		    Source = (Parameter1 as binary) => let
+		    Source = Excel.Workbook(Parameter1, null, true),
+		    Apr_Sheet = Source{[Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Apr_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Month", type date}, {"Project Location", type text}, {"Category Type", type text}, {"Hours", type number}})
+		in
+		    #"Changed Type"
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File""}" ]
+	lineageTag: d8c76bcf-8fc1-48ce-a5b4-7f19e70ccc14
+	queryGroup: 'Transform File from DesignCY\Helper Queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression 'Transform Sample File (2)' =
+		let
+		    Source = Excel.Workbook(Parameter2, null, true),
+		    Apr_Sheet = Source{[Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Apr_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+	lineageTag: 999408a4-67e3-43b1-9807-d231737eb5c2
+	queryGroup: 'Transform File from DesignPY'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Sample File (2)' =
+		let
+		    Source = Folder.Files("C:\Users\007136\Desktop\COQ\ReDesign\Previous Year"),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+		    #"Extracted Text Between Delimiters" = Table.TransformColumns(#"Removed Other Columns", {{"Name", each Text.BetweenDelimiters(_, " ", "."), type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Extracted Text Between Delimiters",{{"Name", Text.Trim, type text}}),
+		    #"Added Custom" = Table.AddColumn(#"Trimmed Text", "Year", each Date.Year( DateTime.LocalNow())-1),
+		    #"Added Conditional Column" = Table.AddColumn(#"Added Custom", "Month No.", each if [Name] = "Jan" then 1 else if [Name] = "Feb" then 2 else if [Name] = "Mar" then 3 else if [Name] = "Apr" then 4 else if [Name] = "May" then 5 else if [Name] = "Jun" then 6 else if [Name] = "Jul" then 7 else if [Name] = "Aug" then 8 else if [Name] = "Sep" then 9 else if [Name] = "Oct" then 10 else if [Name] = "Nov" then 11 else if [Name] = "Dec" then 12 else 13),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Conditional Column",{{"Year", Int64.Type}, {"Month No.", Int64.Type}}),
+		    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Date", each #date([Year],[#"Month No."],1)),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Date", type date}}),
+		    Navigation1 = #"Changed Type1"{0}[Content]
+		in
+		    Navigation1
+	lineageTag: 8fda2cdd-3fa5-4c1e-82e0-6a8507937ab2
+	queryGroup: 'Transform File from DesignPY\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform File (2)' =
+		let
+		    Source = (Parameter2 as binary) => let
+		    Source = Excel.Workbook(Parameter2, null, true),
+		    Apr_Sheet = Source{[Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Apr_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File (2)""}" ]
+	lineageTag: 15c35250-1b61-41d1-93a3-c819a91a8c57
+	queryGroup: 'Transform File from DesignPY\Helper Queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression 'Transform Sample File (3)' =
+		let
+		    Source = Excel.Workbook(Parameter3, null, true),
+		    Apr_Sheet = Source{[Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Apr_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+	lineageTag: 81925cb0-8af4-4832-8bea-d7f24a6d55f3
+	queryGroup: 'Transform File from Design Prior Year'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Sample File (3)' =
+		let
+		    Source = Folder.Files("C:\Users\007136\Desktop\COQ\ReDesign\Prior Year"),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+		    #"Extracted Text Between Delimiters" = Table.TransformColumns(#"Removed Other Columns", {{"Name", each Text.BetweenDelimiters(_, " ", "."), type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Extracted Text Between Delimiters",{{"Name", Text.Trim, type text}}),
+		    #"Added Custom" = Table.AddColumn(#"Trimmed Text", "Year", each Date.Year( DateTime.LocalNow())-2),
+		    #"Added Conditional Column" = Table.AddColumn(#"Added Custom", "Month No.", each if [Name] = "Jan" then 1 else if [Name] = "Feb" then 2 else if [Name] = "Mar" then 3 else if [Name] = "Apr" then 4 else if [Name] = "May" then 5 else if [Name] = "Jun" then 6 else if [Name] = "Jul" then 7 else if [Name] = "Aug" then 8 else if [Name] = "Sep" then 9 else if [Name] = "Oct" then 10 else if [Name] = "Nov" then 11 else if [Name] = "Dec" then 12 else 13),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Conditional Column",{{"Year", Int64.Type}, {"Month No.", Int64.Type}}),
+		    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Date", each #date([Year],[#"Month No."],1)),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Date", type date}}),
+		    Navigation1 = #"Changed Type1"{0}[Content]
+		in
+		    Navigation1
+	lineageTag: 20e91576-6930-4378-8c13-287ade7311b6
+	queryGroup: 'Transform File from Design Prior Year\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform File (3)' =
+		let
+		    Source = (Parameter3 as binary) => let
+		    Source = Excel.Workbook(Parameter3, null, true),
+		    Apr_Sheet = Source{[Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Apr_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File (3)""}" ]
+	lineageTag: bc9d4afb-0a39-47ba-bc52-008c43d0bcf4
+	queryGroup: 'Transform File from Design Prior Year\Helper Queries'
+
+	annotation PBI_ResultType = Function
+
+expression DesignCY =
+		let
+		    Source = Folder.Files("C:\Users\007136\Desktop\COQ\REDESIGN\Current Year"),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+		    #"Extracted Text Between Delimiters" = Table.TransformColumns(#"Removed Other Columns", {{"Name", each Text.BetweenDelimiters(_, " ", "."), type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Extracted Text Between Delimiters",{{"Name", Text.Trim, type text}}),
+		    #"Added Custom" = Table.AddColumn(#"Trimmed Text", "Year", each Date.Year( DateTime.LocalNow())),
+		    #"Added Conditional Column" = Table.AddColumn(#"Added Custom", "Month No.", each if [Name] = "Jan" then 1 else if [Name] = "Feb" then 2 else if [Name] = "Mar" then 3 else if [Name] = "Apr" then 4 else if [Name] = "May" then 5 else if [Name] = "Jun" then 6 else if [Name] = "Jul" then 7 else if [Name] = "Aug" then 8 else if [Name] = "Sep" then 9 else if [Name] = "Oct" then 10 else if [Name] = "Nov" then 11 else if [Name] = "Dec" then 12 else 13),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Conditional Column",{{"Year", Int64.Type}, {"Month No.", Int64.Type}}),
+		    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Date", each #date([Year],[#"Month No."],1)),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Date", type date}}),
+		    #"Filtered Hidden Files1" = Table.SelectRows(#"Changed Type1", each [Attributes]?[Hidden]? <> true),
+		    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File", each #"Transform File"([Content])),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Invoke Custom Function1",{"Date", "Transform File"}),
+		    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File", Table.ColumnNames(#"Transform File"(#"Sample File"))),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Project Location", type text}, {"Category Type", type text}, {"Hours", type number}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type2",{{"Hours", "Total Hours"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: 6597a44b-40cc-4649-802b-4a7c894eb913
+	queryGroup: 'Design Cost'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression DesignPY =
+		let
+		    Source = Folder.Files("C:\Users\007136\Desktop\COQ\ReDesign\Previous Year"),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+		    #"Extracted Text Between Delimiters" = Table.TransformColumns(#"Removed Other Columns", {{"Name", each Text.BetweenDelimiters(_, " ", "."), type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Extracted Text Between Delimiters",{{"Name", Text.Trim, type text}}),
+		    #"Added Custom" = Table.AddColumn(#"Trimmed Text", "Year", each Date.Year( DateTime.LocalNow())-1),
+		    #"Added Conditional Column" = Table.AddColumn(#"Added Custom", "Month No.", each if [Name] = "Jan" then 1 else if [Name] = "Feb" then 2 else if [Name] = "Mar" then 3 else if [Name] = "Apr" then 4 else if [Name] = "May" then 5 else if [Name] = "Jun" then 6 else if [Name] = "Jul" then 7 else if [Name] = "Aug" then 8 else if [Name] = "Sep" then 9 else if [Name] = "Oct" then 10 else if [Name] = "Nov" then 11 else if [Name] = "Dec" then 12 else 13),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Conditional Column",{{"Year", Int64.Type}, {"Month No.", Int64.Type}}),
+		    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Date", each #date([Year],[#"Month No."],1)),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Date", type date}}),
+		    #"Filtered Hidden Files1" = Table.SelectRows(#"Changed Type1", each [Attributes]?[Hidden]? <> true),
+		    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File (2)", each #"Transform File (2)"([Content])),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Invoke Custom Function1",{"Date", "Transform File (2)"}),
+		    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File (2)", Table.ColumnNames(#"Transform File (2)"(#"Sample File (2)"))),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Month", type any}, {"Project Location", type text}, {"Category Type", type text}, {"Hours", type number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Changed Type2", "Total Hours", each [Hours]+8),
+		    #"Changed Type3" = Table.TransformColumnTypes(#"Added Custom2",{{"Total Hours", type number}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type3",{ "Hours"})
+		in
+		    #"Removed Columns"
+	lineageTag: ea80ed2e-60ff-46e8-b157-fe1232b8bfc7
+	queryGroup: 'Design Cost'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Design Prior Year' =
+		let
+		    Source = Folder.Files("C:\Users\007136\Desktop\COQ\ReDesign\Prior Year"),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+		    #"Extracted Text Between Delimiters" = Table.TransformColumns(#"Removed Other Columns", {{"Name", each Text.BetweenDelimiters(_, " ", "."), type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Extracted Text Between Delimiters",{{"Name", Text.Trim, type text}}),
+		    #"Added Custom" = Table.AddColumn(#"Trimmed Text", "Year", each Date.Year( DateTime.LocalNow())-2),
+		    #"Added Conditional Column" = Table.AddColumn(#"Added Custom", "Month No.", each if [Name] = "Jan" then 1 else if [Name] = "Feb" then 2 else if [Name] = "Mar" then 3 else if [Name] = "Apr" then 4 else if [Name] = "May" then 5 else if [Name] = "Jun" then 6 else if [Name] = "Jul" then 7 else if [Name] = "Aug" then 8 else if [Name] = "Sep" then 9 else if [Name] = "Oct" then 10 else if [Name] = "Nov" then 11 else if [Name] = "Dec" then 12 else 13),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Conditional Column",{{"Year", Int64.Type}, {"Month No.", Int64.Type}}),
+		    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Date", each #date([Year],[#"Month No."],1)),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Date", type date}}),
+		    #"Filtered Hidden Files1" = Table.SelectRows(#"Changed Type1", each [Attributes]?[Hidden]? <> true),
+		    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File (3)", each #"Transform File (3)"([Content])),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Invoke Custom Function1",{"Date", "Transform File (3)"}),
+		    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File (3)", Table.ColumnNames(#"Transform File (3)"(#"Sample File (3)"))),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Project Location", type text}, {"Category Type", type text}, {"Hours", type number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Changed Type2", "Total Hours", each [Hours]+4),
+		    #"Changed Type3" = Table.TransformColumnTypes(#"Added Custom2",{{"Total Hours", type number}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type3",{ "Hours"})
+		in
+		    #"Removed Columns"
+	lineageTag: 7cd9e678-46c1-444a-b1b4-d5ce73824149
+	queryGroup: 'Design Cost'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Parameter4 = #"Sample File (4)" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File (4)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: 2048b4b4-240e-4fca-bbbf-89bf53fd004b
+	queryGroup: 'Transform File from Conversion Rate\Helper Queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Binary
+
+expression Parameter5 = #"Sample File (5)" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File (5)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: 04245114-bcd6-44bf-842c-ab40165fd05a
+	queryGroup: 'Transform File from FieldCY\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression Parameter6 = #"Sample File (6)" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File (6)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: bbc0567f-e6af-464f-b8d0-5a18d9461d05
+	queryGroup: 'Transform File from FieldPY\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression Parameter7 = #"Sample File (7)" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File (7)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: 25077818-ffd6-4a6e-b91b-6cadb669554c
+	queryGroup: 'Transform File from Field Prior Year\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Conversion Rate' =
+		let
+		    Source = Folder.Files("C:\Users\007136\Desktop\COQ\Conversion Rate"),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+		    #"Filtered Hidden Files1" = Table.SelectRows(#"Removed Other Columns", each [Attributes]?[Hidden]? <> true),
+		    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File (4)", each #"Transform File (4)"([Content])),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Invoke Custom Function1", {"Transform File (4)"}),
+		    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File (4)", Table.ColumnNames(#"Transform File (4)"(#"Sample File (4)"))),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Category Type", type text}, {"Rate", Int64.Type}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Changed Type",{{"Category Type", Text.Trim, type text}})
+		in
+		    #"Trimmed Text"
+	lineageTag: bc187090-4c44-4040-8035-d32c14ffc9e4
+	queryGroup: 'Conversion Rate'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Transform Sample File (4)' =
+		let
+		    Source = Excel.Workbook(Parameter4, null, true),
+		    Rate_Sheet = Source{[Item="Rate",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Rate_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+	lineageTag: 3334ac5e-eb1f-41e8-b2b7-da9ec1d859d1
+	queryGroup: 'Transform File from Conversion Rate'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Sample File (4)' =
+		let
+		    Source = Folder.Files("C:\Users\007136\Desktop\COQ\Conversion Rate"),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+		    Navigation1 = #"Removed Other Columns"{0}[Content]
+		in
+		    Navigation1
+	lineageTag: af191928-a79b-4cc1-9c50-2937472b5af3
+	queryGroup: 'Transform File from Conversion Rate\Helper Queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform File (4)' =
+		let
+		    Source = (Parameter4 as binary) => let
+		    Source = Excel.Workbook(Parameter4, null, true),
+		    Rate_Sheet = Source{[Item="Rate",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Rate_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File (4)""}" ]
+	lineageTag: 62b6cda5-3ca3-4908-9176-aea34638a77f
+	queryGroup: 'Transform File from Conversion Rate\Helper Queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression FieldCY =
+		let
+		    Source = Folder.Files("C:\Users\007136\Desktop\COQ\Field\Current Year"),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+		    #"Extracted Text Between Delimiters" = Table.TransformColumns(#"Removed Other Columns", {{"Name", each Text.BetweenDelimiters(_, " ", "."), type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Extracted Text Between Delimiters",{{"Name", Text.Trim, type text}}),
+		    #"Added Custom" = Table.AddColumn(#"Trimmed Text", "Year", each Date.Year( DateTime.LocalNow())),
+		    #"Added Conditional Column" = Table.AddColumn(#"Added Custom", "Month No.", each if [Name] = "Jan" then 1 else if [Name] = "Feb" then 2 else if [Name] = "Mar" then 3 else if [Name] = "Apr" then 4 else if [Name] = "May" then 5 else if [Name] = "Jun" then 6 else if [Name] = "Jul" then 7 else if [Name] = "Aug" then 8 else if [Name] = "Sep" then 9 else if [Name] = "Oct" then 10 else if [Name] = "Nov" then 11 else if [Name] = "Dec" then 12 else 13),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Conditional Column",{{"Year", Int64.Type}, {"Month No.", Int64.Type}}),
+		    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Date", each #date([Year],[#"Month No."],1)),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Date", type date}}),
+		    #"Filtered Hidden Files1" = Table.SelectRows(#"Changed Type1", each [Attributes]?[Hidden]? <> true),
+		    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File (5)", each #"Transform File (5)"([Content])),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Invoke Custom Function1",{"Date", "Transform File (5)"}),
+		    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File (5)", Table.ColumnNames(#"Transform File (5)"(#"Sample File (5)"))),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Project Location", type text}, {"Category Type", type text}, {"Hours", type number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Changed Type2", "Total Hours", each [Hours]+6),
+		    #"Changed Type3" = Table.TransformColumnTypes(#"Added Custom2",{{"Total Hours", type number}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type3",{ "Hours"})
+		in
+		    #"Removed Columns"
+	lineageTag: 37b6f4fd-efff-40aa-a133-48cacb249de4
+	queryGroup: 'Field Cost'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Transform Sample File (5)' =
+		let
+		    Source = Excel.Workbook(Parameter5, null, true),
+		    Apr_Sheet = Source{[Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Apr_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+	lineageTag: 3105da44-d189-4337-b31f-1030202ec049
+	queryGroup: 'Transform File from FieldCY'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Sample File (5)' =
+		let
+		    Source = Folder.Files("C:\Users\007136\Desktop\COQ\Field\Current Year"),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+		    #"Extracted Text Between Delimiters" = Table.TransformColumns(#"Removed Other Columns", {{"Name", each Text.BetweenDelimiters(_, " ", "."), type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Extracted Text Between Delimiters",{{"Name", Text.Trim, type text}}),
+		    #"Added Custom" = Table.AddColumn(#"Trimmed Text", "Year", each Date.Year( DateTime.LocalNow())),
+		    #"Added Conditional Column" = Table.AddColumn(#"Added Custom", "Month No.", each if [Name] = "Jan" then 1 else if [Name] = "Feb" then 2 else if [Name] = "Mar" then 3 else if [Name] = "Apr" then 4 else if [Name] = "May" then 5 else if [Name] = "Jun" then 6 else if [Name] = "Jul" then 7 else if [Name] = "Aug" then 8 else if [Name] = "Sep" then 9 else if [Name] = "Oct" then 10 else if [Name] = "Nov" then 11 else if [Name] = "Dec" then 12 else 13),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Conditional Column",{{"Year", Int64.Type}, {"Month No.", Int64.Type}}),
+		    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Date", each #date([Year],[#"Month No."],1)),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Date", type date}}),
+		    Navigation1 = #"Changed Type1"{0}[Content]
+		in
+		    Navigation1
+	lineageTag: f260e66f-c16a-4873-934e-fe0cb7c3b007
+	queryGroup: 'Transform File from FieldCY\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform File (5)' =
+		let
+		    Source = (Parameter5 as binary) => let
+		    Source = Excel.Workbook(Parameter5, null, true),
+		    Apr_Sheet = Source{[Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Apr_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File (5)""}" ]
+	lineageTag: 40acbe84-1a17-4577-91e5-b53ff9e0ba47
+	queryGroup: 'Transform File from FieldCY\Helper Queries'
+
+	annotation PBI_ResultType = Function
+
+expression FieldPY =
+		let
+		    Source = Folder.Files("C:\Users\007136\Desktop\COQ\Field\Previous Year"),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+		    #"Extracted Text Between Delimiters" = Table.TransformColumns(#"Removed Other Columns", {{"Name", each Text.BetweenDelimiters(_, " ", "."), type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Extracted Text Between Delimiters",{{"Name", Text.Trim, type text}}),
+		    #"Added Custom" = Table.AddColumn(#"Trimmed Text", "Year", each Date.Year( DateTime.LocalNow())-1),
+		    #"Added Conditional Column" = Table.AddColumn(#"Added Custom", "Month No.", each if [Name] = "Jan" then 1 else if [Name] = "Feb" then 2 else if [Name] = "Mar" then 3 else if [Name] = "Apr" then 4 else if [Name] = "May" then 5 else if [Name] = "Jun" then 6 else if [Name] = "Jul" then 7 else if [Name] = "Aug" then 8 else if [Name] = "Sep" then 9 else if [Name] = "Oct" then 10 else if [Name] = "Nov" then 11 else if [Name] = "Dec" then 12 else 13),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Conditional Column",{{"Year", Int64.Type}, {"Month No.", Int64.Type}}),
+		    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Date", each #date([Year],[#"Month No."],1)),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Date", type date}}),
+		    #"Filtered Hidden Files1" = Table.SelectRows(#"Changed Type1", each [Attributes]?[Hidden]? <> true),
+		    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File (6)", each #"Transform File (6)"([Content])),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Invoke Custom Function1",{"Date", "Transform File (6)"}),
+		    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File (6)", Table.ColumnNames(#"Transform File (6)"(#"Sample File (6)"))),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Project Location", type text}, {"Category Type", type text}, {"Hours", type number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Changed Type2", "Total Hours", each [Hours]+9),
+		    #"Changed Type3" = Table.TransformColumnTypes(#"Added Custom2",{{"Total Hours", type number}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type3",{ "Hours"})
+		in
+		    #"Removed Columns"
+	lineageTag: ebf1a4ca-2093-42d0-b8c7-261ad3460be0
+	queryGroup: 'Field Cost'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Transform Sample File (6)' =
+		let
+		    Source = Excel.Workbook(Parameter6, null, true),
+		    Apr_Sheet = Source{[Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Apr_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+	lineageTag: 8a69e867-f486-4835-ad19-860570c5fcd6
+	queryGroup: 'Transform File from FieldPY'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Sample File (6)' =
+		let
+		    Source = Folder.Files("C:\Users\007136\Desktop\COQ\Field\Previous Year"),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+		    #"Extracted Text Between Delimiters" = Table.TransformColumns(#"Removed Other Columns", {{"Name", each Text.BetweenDelimiters(_, " ", "."), type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Extracted Text Between Delimiters",{{"Name", Text.Trim, type text}}),
+		    #"Added Custom" = Table.AddColumn(#"Trimmed Text", "Year", each Date.Year( DateTime.LocalNow())-1),
+		    #"Added Conditional Column" = Table.AddColumn(#"Added Custom", "Month No.", each if [Name] = "Jan" then 1 else if [Name] = "Feb" then 2 else if [Name] = "Mar" then 3 else if [Name] = "Apr" then 4 else if [Name] = "May" then 5 else if [Name] = "Jun" then 6 else if [Name] = "Jul" then 7 else if [Name] = "Aug" then 8 else if [Name] = "Sep" then 9 else if [Name] = "Oct" then 10 else if [Name] = "Nov" then 11 else if [Name] = "Dec" then 12 else 13),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Conditional Column",{{"Year", Int64.Type}, {"Month No.", Int64.Type}}),
+		    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Date", each #date([Year],[#"Month No."],1)),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Date", type date}}),
+		    Navigation1 = #"Changed Type1"{0}[Content]
+		in
+		    Navigation1
+	lineageTag: 491d314a-da5f-4acb-8af5-e9a2232b4dfc
+	queryGroup: 'Transform File from FieldPY\Helper Queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform File (6)' =
+		let
+		    Source = (Parameter6 as binary) => let
+		    Source = Excel.Workbook(Parameter6, null, true),
+		    Apr_Sheet = Source{[Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Apr_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File (6)""}" ]
+	lineageTag: 51ba7917-b36d-4e55-a98e-9ab07385dcdf
+	queryGroup: 'Transform File from FieldPY\Helper Queries'
+
+	annotation PBI_ResultType = Function
+
+expression 'Field Prior Year' =
+		let
+		    Source = Folder.Files("C:\Users\007136\Desktop\COQ\Field\Prior Year"),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+		    #"Extracted Text Between Delimiters" = Table.TransformColumns(#"Removed Other Columns", {{"Name", each Text.BetweenDelimiters(_, " ", "."), type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Extracted Text Between Delimiters",{{"Name", Text.Trim, type text}}),
+		    #"Added Custom" = Table.AddColumn(#"Trimmed Text", "Year", each Date.Year( DateTime.LocalNow())-2),
+		    #"Added Conditional Column" = Table.AddColumn(#"Added Custom", "Month No.", each if [Name] = "Jan" then 1 else if [Name] = "Feb" then 2 else if [Name] = "Mar" then 3 else if [Name] = "Apr" then 4 else if [Name] = "May" then 5 else if [Name] = "Jun" then 6 else if [Name] = "Jul" then 7 else if [Name] = "Aug" then 8 else if [Name] = "Sep" then 9 else if [Name] = "Oct" then 10 else if [Name] = "Nov" then 11 else if [Name] = "Dec" then 12 else 13),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Conditional Column",{{"Year", Int64.Type}, {"Month No.", Int64.Type}}),
+		    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Date", each #date([Year],[#"Month No."],1)),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Date", type date}}),
+		    #"Filtered Hidden Files1" = Table.SelectRows(#"Changed Type1", each [Attributes]?[Hidden]? <> true),
+		    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File (7)", each #"Transform File (7)"([Content])),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Invoke Custom Function1",{"Date", "Transform File (7)"}),
+		    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File (7)", Table.ColumnNames(#"Transform File (7)"(#"Sample File (7)"))),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Project Location", type text}, {"Category Type", type text}, {"Hours", type number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Changed Type2", "Total Hours", each [Hours]+11),
+		    #"Changed Type3" = Table.TransformColumnTypes(#"Added Custom2",{{"Total Hours", type number}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type3",{ "Hours"})
+		in
+		    #"Removed Columns"
+	lineageTag: 43f2744f-e65e-448a-ab99-4e1256e9277d
+	queryGroup: 'Field Cost'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Transform Sample File (7)' =
+		let
+		    Source = Excel.Workbook(Parameter7, null, true),
+		    Apr_Sheet = Source{[Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Apr_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+	lineageTag: cd124194-a8db-46ff-a731-7e588e6a9cfa
+	queryGroup: 'Transform File from Field Prior Year'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Sample File (7)' =
+		let
+		    Source = Folder.Files("C:\Users\007136\Desktop\COQ\Field\Prior Year"),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+		    #"Extracted Text Between Delimiters" = Table.TransformColumns(#"Removed Other Columns", {{"Name", each Text.BetweenDelimiters(_, " ", "."), type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Extracted Text Between Delimiters",{{"Name", Text.Trim, type text}}),
+		    #"Added Custom" = Table.AddColumn(#"Trimmed Text", "Year", each Date.Year( DateTime.LocalNow())),
+		    #"Added Conditional Column" = Table.AddColumn(#"Added Custom", "Month No.", each if [Name] = "Jan" then 1 else if [Name] = "Feb" then 2 else if [Name] = "Mar" then 3 else if [Name] = "Apr" then 4 else if [Name] = "May" then 5 else if [Name] = "Jun" then 6 else if [Name] = "Jul" then 7 else if [Name] = "Aug" then 8 else if [Name] = "Sep" then 9 else if [Name] = "Oct" then 10 else if [Name] = "Nov" then 11 else if [Name] = "Dec" then 12 else 13),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Conditional Column",{{"Year", Int64.Type}, {"Month No.", Int64.Type}}),
+		    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Date", each #date([Year],[#"Month No."],1)),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Date", type date}}),
+		    Navigation1 = #"Changed Type1"{0}[Content]
+		in
+		    Navigation1
+	lineageTag: c998daaa-2b9d-4172-a90e-2926abc19fe0
+	queryGroup: 'Transform File from Field Prior Year\Helper Queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform File (7)' =
+		let
+		    Source = (Parameter7 as binary) => let
+		    Source = Excel.Workbook(Parameter7, null, true),
+		    Apr_Sheet = Source{[Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Apr_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File (7)""}" ]
+	lineageTag: 9d252f45-3d23-4647-9679-ca63e16ede80
+	queryGroup: 'Transform File from Field Prior Year\Helper Queries'
+
+	annotation PBI_ResultType = Function
+
+expression Parameter8 = #"Sample File (8)" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File (8)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: 11c2c5ff-d87b-46e8-b085-ea07800e86c0
+	queryGroup: 'Transform File from Srap Total Cost\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression ScrapCY =
+		let
+		    Source = Folder.Files("C:\Users\007136\Desktop\COQ\Scrap\Current Year"),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+		    #"Extracted Text Between Delimiters" = Table.TransformColumns(#"Removed Other Columns", {{"Name", each Text.BetweenDelimiters(_, " ", "."), type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Extracted Text Between Delimiters",{{"Name", Text.Trim, type text}}),
+		    #"Added Custom" = Table.AddColumn(#"Trimmed Text", "Year", each Date.Year( DateTime.LocalNow())),
+		    #"Renamed Columns2" = Table.RenameColumns(#"Added Custom",{{"Name", "FileMonth"}}),
+		    #"Added Conditional Column" = Table.AddColumn(#"Renamed Columns2", "File Month No.", each if [FileMonth] = "Jan" then 1 else if [FileMonth] = "Feb" then 2 else if [FileMonth] = "Mar" then 3 else if [FileMonth] = "Apr" then 4 else if [FileMonth] = "May" then 5 else if [FileMonth] = "Jun" then 6 else if [FileMonth] = "Jul" then 7 else if [FileMonth] = "Aug" then 8 else if [FileMonth] = "Sep" then 9 else if [FileMonth] = "Oct" then 10 else if [FileMonth] = "Nov" then 11 else if [FileMonth] = "Dec" then 12 else 13),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Conditional Column",{{"Year", Int64.Type}, {"File Month No.", Int64.Type}}),
+		    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Date", each #date([Year],[#"File Month No."],1)),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Date", type date}}),
+		    #"Added Custom2" = Table.AddColumn(#"Changed Type1", "File Date", each if [#"File Month No."]<=1 then #date([Year],1,1) else null),
+		    #"Added Custom3" = Table.AddColumn(#"Added Custom2", "FileDate2", each if [#"File Month No."]<=2 then #date([Year],2,1) else null),
+		    #"Added Custom4" = Table.AddColumn(#"Added Custom3", "FileDate3", each if [#"File Month No."]<=3 then #date([Year],3,1) else null),
+		    #"Added Custom5" = Table.AddColumn(#"Added Custom4", "FileDate4", each if [#"File Month No."]<=4 then #date([Year],4,1) else null),
+		    #"Added Custom6" = Table.AddColumn(#"Added Custom5", "FileDate5", each if [#"File Month No."]<=5 then #date([Year],5,1) else null),
+		    #"Added Custom7" = Table.AddColumn(#"Added Custom6", "FileDate6", each if [#"File Month No."]<=6 then #date([Year],6,1) else null),
+		    #"Added Custom8" = Table.AddColumn(#"Added Custom7", "FileDate7", each if [#"File Month No."]<=7 then #date([Year],7,1) else null),
+		    #"Added Custom9" = Table.AddColumn(#"Added Custom8", "FileDate8", each if [#"File Month No."]<=8 then #date([Year],8,1) else null),
+		    #"Added Custom10" = Table.AddColumn(#"Added Custom9", "FileDate9", each if [#"File Month No."]<=9 then #date([Year],9,1) else null),
+		    #"Added Custom11" = Table.AddColumn(#"Added Custom10", "FileDate10", each if [#"File Month No."]<=10 then #date([Year],10,1) else null),
+		    #"Added Custom12" = Table.AddColumn(#"Added Custom11", "FileDate11", each if [#"File Month No."]<=11 then #date([Year],11,1) else null),
+		    #"Added Custom13" = Table.AddColumn(#"Added Custom12", "FileDate12", each if [#"File Month No."]<=12 then #date([Year],12,1) else null),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom13",{{"File Date", type date}, {"FileDate2", type date}, {"FileDate3", type date}, {"FileDate4", type date}, {"FileDate5", type date}, {"FileDate6", type date}, {"FileDate7", type date}, {"FileDate8", type date}, {"FileDate9", type date}, {"FileDate10", type date}, {"FileDate11", type date}, {"FileDate12", type date}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type2",{"FileMonth", "Year", "File Month No."})
+		in
+		    #"Removed Columns"
+	lineageTag: ba8afb79-5a26-4062-9c8d-f0327a1cba49
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression SrapPY =
+		let
+		    Source = Folder.Files("C:\Users\007136\Desktop\COQ\Scrap\Previous Year"),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+		    #"Extracted Text Between Delimiters" = Table.TransformColumns(#"Removed Other Columns", {{"Name", each Text.BetweenDelimiters(_, " ", "."), type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Extracted Text Between Delimiters",{{"Name", Text.Trim, type text}}),
+		    #"Added Custom" = Table.AddColumn(#"Trimmed Text", "Year", each Date.Year( DateTime.LocalNow())-1),
+		    #"Renamed Columns" = Table.RenameColumns(#"Added Custom",{{"Name", "FileMonth"}}),
+		    #"Added Conditional Column" = Table.AddColumn(#"Renamed Columns", "File Month No.", each if [FileMonth] = "Jan" then 1 else if [FileMonth] = "Feb" then 2 else if [FileMonth] = "Mar" then 3 else if [FileMonth] = "Apr" then 4 else if [FileMonth] = "May" then 5 else if [FileMonth] = "Jun" then 6 else if [FileMonth] = "Jul" then 7 else if [FileMonth] = "Aug" then 8 else if [FileMonth] = "Sep" then 9 else if [FileMonth] = "Oct" then 10 else if [FileMonth] = "Nov" then 11 else if [FileMonth] = "Dec" then 12 else 13),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Conditional Column",{{"Year", Int64.Type}, {"File Month No.", Int64.Type}}),
+		    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Date", each #date([Year],[#"File Month No."],1)),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Date", type date}}),
+		
+		    #"Added Custom2" = Table.AddColumn(#"Changed Type1", "File Date", each if [#"File Month No."]<=1 then #date([Year],1,1) else null),
+		    #"Added Custom3" = Table.AddColumn(#"Added Custom2", "FileDate2", each if [#"File Month No."]<=2 then #date([Year],2,1) else null),
+		    #"Added Custom4" = Table.AddColumn(#"Added Custom3", "FileDate3", each if [#"File Month No."]<=3 then #date([Year],3,1) else null),
+		    #"Added Custom5" = Table.AddColumn(#"Added Custom4", "FileDate4", each if [#"File Month No."]<=4 then #date([Year],4,1) else null),
+		    #"Added Custom6" = Table.AddColumn(#"Added Custom5", "FileDate5", each if [#"File Month No."]<=5 then #date([Year],5,1) else null),
+		    #"Added Custom7" = Table.AddColumn(#"Added Custom6", "FileDate6", each if [#"File Month No."]<=6 then #date([Year],6,1) else null),
+		    #"Added Custom8" = Table.AddColumn(#"Added Custom7", "FileDate7", each if [#"File Month No."]<=7 then #date([Year],7,1) else null),
+		    #"Added Custom9" = Table.AddColumn(#"Added Custom8", "FileDate8", each if [#"File Month No."]<=8 then #date([Year],8,1) else null),
+		    #"Added Custom10" = Table.AddColumn(#"Added Custom9", "FileDate9", each if [#"File Month No."]<=9 then #date([Year],9,1) else null),
+		    #"Added Custom11" = Table.AddColumn(#"Added Custom10", "FileDate10", each if [#"File Month No."]<=10 then #date([Year],10,1) else null),
+		    #"Added Custom12" = Table.AddColumn(#"Added Custom11", "FileDate11", each if [#"File Month No."]<=11 then #date([Year],11,1) else null),
+		    #"Added Custom13" = Table.AddColumn(#"Added Custom12", "FileDate12", each if [#"File Month No."]<=12 then #date([Year],12,1) else null),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom13",{{"File Date", type date}, {"FileDate2", type date}, {"FileDate3", type date}, {"FileDate4", type date}, {"FileDate5", type date}, {"FileDate6", type date}, {"FileDate7", type date}, {"FileDate8", type date}, {"FileDate9", type date}, {"FileDate10", type date}, {"FileDate11", type date}, {"FileDate12", type date}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type2",{"FileMonth", "Year", "File Month No."})
+		in
+		    #"Removed Columns"
+	lineageTag: 016ac01a-7a96-48f7-af4b-63f120266faa
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Srap Prior Year' =
+		let
+		    Source = Folder.Files("C:\Users\007136\Desktop\COQ\Scrap\Prior Year"),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+		    #"Extracted Text Between Delimiters" = Table.TransformColumns(#"Removed Other Columns", {{"Name", each Text.BetweenDelimiters(_, " ", "."), type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Extracted Text Between Delimiters",{{"Name", Text.Trim, type text}}),
+		    #"Added Custom" = Table.AddColumn(#"Trimmed Text", "Year", each Date.Year( DateTime.LocalNow())-2),
+		    #"Renamed Columns" = Table.RenameColumns(#"Added Custom",{{"Name", "FileMonth"}}),
+		    #"Added Conditional Column" = Table.AddColumn(#"Renamed Columns", "File Month No.", each if [FileMonth] = "Jan" then 1 else if [FileMonth] = "Feb" then 2 else if [FileMonth] = "Mar" then 3 else if [FileMonth] = "Apr" then 4 else if [FileMonth] = "May" then 5 else if [FileMonth] = "Jun" then 6 else if [FileMonth] = "Jul" then 7 else if [FileMonth] = "Aug" then 8 else if [FileMonth] = "Sep" then 9 else if [FileMonth] = "Oct" then 10 else if [FileMonth] = "Nov" then 11 else if [FileMonth] = "Dec" then 12 else 13),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Conditional Column",{{"Year", Int64.Type}, {"File Month No.", Int64.Type}}),
+		    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Date", each #date([Year],[#"File Month No."],1)),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Date", type date}}),
+		
+		    #"Added Custom2" = Table.AddColumn(#"Changed Type1", "File Date", each if [#"File Month No."]<=1 then #date([Year],1,1) else null),
+		    #"Added Custom3" = Table.AddColumn(#"Added Custom2", "FileDate2", each if [#"File Month No."]<=2 then #date([Year],2,1) else null),
+		    #"Added Custom4" = Table.AddColumn(#"Added Custom3", "FileDate3", each if [#"File Month No."]<=3 then #date([Year],3,1) else null),
+		    #"Added Custom5" = Table.AddColumn(#"Added Custom4", "FileDate4", each if [#"File Month No."]<=4 then #date([Year],4,1) else null),
+		    #"Added Custom6" = Table.AddColumn(#"Added Custom5", "FileDate5", each if [#"File Month No."]<=5 then #date([Year],5,1) else null),
+		    #"Added Custom7" = Table.AddColumn(#"Added Custom6", "FileDate6", each if [#"File Month No."]<=6 then #date([Year],6,1) else null),
+		    #"Added Custom8" = Table.AddColumn(#"Added Custom7", "FileDate7", each if [#"File Month No."]<=7 then #date([Year],7,1) else null),
+		    #"Added Custom9" = Table.AddColumn(#"Added Custom8", "FileDate8", each if [#"File Month No."]<=8 then #date([Year],8,1) else null),
+		    #"Added Custom10" = Table.AddColumn(#"Added Custom9", "FileDate9", each if [#"File Month No."]<=9 then #date([Year],9,1) else null),
+		    #"Added Custom11" = Table.AddColumn(#"Added Custom10", "FileDate10", each if [#"File Month No."]<=10 then #date([Year],10,1) else null),
+		    #"Added Custom12" = Table.AddColumn(#"Added Custom11", "FileDate11", each if [#"File Month No."]<=11 then #date([Year],11,1) else null),
+		    #"Added Custom13" = Table.AddColumn(#"Added Custom12", "FileDate12", each if [#"File Month No."]<=12 then #date([Year],12,1) else null),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom13",{{"File Date", type date}, {"FileDate2", type date}, {"FileDate3", type date}, {"FileDate4", type date}, {"FileDate5", type date}, {"FileDate6", type date}, {"FileDate7", type date}, {"FileDate8", type date}, {"FileDate9", type date}, {"FileDate10", type date}, {"FileDate11", type date}, {"FileDate12", type date}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type2",{"FileMonth", "Year", "File Month No."})
+		in
+		    #"Removed Columns"
+	lineageTag: afebee02-1cac-4971-b765-ce9997af2f29
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Transform Sample File (8)' =
+		let
+		    Source = Excel.Workbook(Parameter8, null, true),
+		    Apr_Sheet = Source{[Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Apr_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+	lineageTag: 0ef2e0a2-cc6c-4fae-885f-8fb431ec88bf
+	queryGroup: 'Transform File from Srap Total Cost'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Sample File (8)' =
+		let
+		    Source = Table.Combine({ScrapCY, SrapPY, #"Srap Prior Year"}),
+		    #"Unpivoted Only Selected Columns" = Table.Unpivot(Source, {"File Date", "FileDate2", "FileDate3", "FileDate4", "FileDate5", "FileDate6", "FileDate7", "FileDate8", "FileDate9", "FileDate10", "FileDate11", "FileDate12"}, "Attribute", "Value"),
+		    #"Removed Columns" = Table.RemoveColumns(#"Unpivoted Only Selected Columns",{"Attribute"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"Value", "FileDate"}}),
+		    Navigation1 = #"Renamed Columns"{0}[Content]
+		in
+		    Navigation1
+	lineageTag: 556ae51f-ecc5-4b92-9b23-56e640e737d5
+	queryGroup: 'Transform File from Srap Total Cost\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform File (8)' =
+		let
+		    Source = (Parameter8 as binary) => let
+		    Source = Excel.Workbook(Parameter8, null, true),
+		    Apr_Sheet = Source{[Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Apr_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File (8)""}" ]
+	lineageTag: 4ab71019-f6d6-4ca7-9cf8-e38ba36be25f
+	queryGroup: 'Transform File from Srap Total Cost\Helper Queries'
+
+	annotation PBI_ResultType = Function
+

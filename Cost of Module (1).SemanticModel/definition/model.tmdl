@@ -1,0 +1,105 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup 'Transform File from DesignCY'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transform File from DesignCY\Helper Queries'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transform File from DesignPY'
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup 'Transform File from DesignPY\Helper Queries'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transform File from Design Prior Year'
+
+	annotation PBI_QueryGroupOrder = 4
+
+queryGroup 'Transform File from Design Prior Year\Helper Queries'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transform File from Conversion Rate'
+
+	annotation PBI_QueryGroupOrder = 6
+
+queryGroup 'Transform File from Conversion Rate\Helper Queries'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Design Cost'
+
+	annotation PBI_QueryGroupOrder = 8
+
+queryGroup 'Conversion Rate'
+
+	annotation PBI_QueryGroupOrder = 9
+
+queryGroup 'Transform File from FieldCY'
+
+	annotation PBI_QueryGroupOrder = 10
+
+queryGroup 'Transform File from FieldCY\Helper Queries'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transform File from FieldPY'
+
+	annotation PBI_QueryGroupOrder = 12
+
+queryGroup 'Transform File from FieldPY\Helper Queries'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transform File from Field Prior Year'
+
+	annotation PBI_QueryGroupOrder = 14
+
+queryGroup 'Transform File from Field Prior Year\Helper Queries'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Field Cost'
+
+	annotation PBI_QueryGroupOrder = 16
+
+queryGroup 'Transform File from Srap Total Cost'
+
+	annotation PBI_QueryGroupOrder = 17
+
+queryGroup 'Transform File from Srap Total Cost\Helper Queries'
+
+	annotation PBI_QueryGroupOrder = 0
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["DesignCY","Parameter1","Transform Sample File","Sample File","Transform File","DesignPY","Parameter2","Transform Sample File (2)","Sample File (2)","Transform File (2)","Design Prior Year","Parameter3","Transform Sample File (3)","Sample File (3)","Transform File (3)","Total Design Cost","Conversion Rate","Parameter4","Transform Sample File (4)","Sample File (4)","Transform File (4)","FieldCY","Parameter5","Transform Sample File (5)","Sample File (5)","Transform File (5)","FieldPY","Parameter6","Transform Sample File (6)","Sample File (6)","Transform File (6)","Field Prior Year","Parameter7","Transform Sample File (7)","Sample File (7)","Transform File (7)","Total Field Cost","ScrapCY","SrapPY","Srap Prior Year","Srap Total Cost","Parameter8","Transform Sample File (8)","Sample File (8)","Transform File (8)","CategoryNames","LocationHeirarchy","CategoryName (Prior Vs PY)"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table DateTableTemplate_08921bb0-d822-40b0-a9f1-4ef8295ba7ef
+ref table 'Total Design Cost'
+ref table 'Total Field Cost'
+ref table 'Srap Total Cost'
+ref table LocalDateTable_1f389d38-7f12-45b0-a338-dcddf909a3b6
+ref table Calendar
+ref table Date
+ref table CategoryNames
+ref table LocationHeirarchy
+ref table LocalDateTable_f301dc08-c2f5-4b68-baf2-98117614766d
+ref table LocalDateTable_b3e74872-d6bf-43d1-8dc1-10a40a61f719
+ref table 'CategoryName (Prior Vs PY)'
+
+ref cultureInfo en-US
+

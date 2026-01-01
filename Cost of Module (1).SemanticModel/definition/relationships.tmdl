@@ -1,0 +1,39 @@
+relationship 7071013c-1a04-4357-852a-7e1efe15fc6e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Srap Total Cost'.Date
+	toColumn: LocalDateTable_1f389d38-7f12-45b0-a338-dcddf909a3b6.Date
+
+relationship AutoDetected_e4807bb9-f7a2-4520-82cf-aeac647bc835
+	fromColumn: 'Total Design Cost'.'Project Location'
+	toColumn: LocationHeirarchy.'Project Location'
+
+relationship AutoDetected_2c3195af-3f8e-42c3-9b0a-632190466235
+	fromColumn: 'Total Field Cost'.'Project Location'
+	toColumn: LocationHeirarchy.'Project Location'
+
+relationship AutoDetected_8b37d59a-230b-4706-8ec2-d3c39024eccb
+	fromColumn: 'Srap Total Cost'.'Project Location'
+	toColumn: LocationHeirarchy.'Project Location'
+
+relationship 7f284135-8786-4464-a81f-e0787816400e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Calendar.Date
+	toColumn: LocalDateTable_f301dc08-c2f5-4b68-baf2-98117614766d.Date
+
+relationship 4ee48252-0261-ce62-1c4c-5e04a79b3e75
+	fromColumn: 'Total Design Cost'.Date
+	toColumn: Calendar.Date
+
+relationship 78201002-abca-1c6b-cd0d-f9ae222cae04
+	fromColumn: 'Total Field Cost'.Date
+	toColumn: Calendar.Date
+
+relationship bf1b4123-b36d-7b4d-c8d6-452b3e41677f
+	fromColumn: 'Srap Total Cost'.FileDate
+	toColumn: Calendar.Date
+
+relationship f227cc9a-3c37-4906-aabf-3fcbbf51771e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Date.Date
+	toColumn: LocalDateTable_b3e74872-d6bf-43d1-8dc1-10a40a61f719.Date
+

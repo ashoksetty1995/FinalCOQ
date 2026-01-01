@@ -1,0 +1,50 @@
+table LocationHeirarchy
+	lineageTag: 19d9f63d-e65c-4867-8c95-f9ffb87aa359
+
+	column 'Category Type'
+		dataType: string
+		lineageTag: fe62a305-cebf-4cda-8cd0-3faaaf8dbb54
+		summarizeBy: none
+		sourceColumn: Category Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Project Location'
+		dataType: string
+		lineageTag: 844b4822-ea41-43f6-9df2-0bb6af82248c
+		summarizeBy: none
+		sourceColumn: Project Location
+
+		annotation SummarizationSetBy = Automatic
+
+	partition LocationHeirarchy = m
+		mode: import
+		queryGroup: 'Design Cost'
+		source =
+				let
+				    Source = Folder.Files("C:\Users\007136\Desktop\COQ\ReDesign\Previous Year"),
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"Name", "Content"}),
+				    #"Extracted Text Between Delimiters" = Table.TransformColumns(#"Removed Other Columns", {{"Name", each Text.BetweenDelimiters(_, " ", "."), type text}}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Extracted Text Between Delimiters",{{"Name", Text.Trim, type text}}),
+				    #"Added Custom" = Table.AddColumn(#"Trimmed Text", "Year", each Date.Year( DateTime.LocalNow())-1),
+				    #"Added Conditional Column" = Table.AddColumn(#"Added Custom", "Month No.", each if [Name] = "Jan" then 1 else if [Name] = "Feb" then 2 else if [Name] = "Mar" then 3 else if [Name] = "Apr" then 4 else if [Name] = "May" then 5 else if [Name] = "Jun" then 6 else if [Name] = "Jul" then 7 else if [Name] = "Aug" then 8 else if [Name] = "Sep" then 9 else if [Name] = "Oct" then 10 else if [Name] = "Nov" then 11 else if [Name] = "Dec" then 12 else 13),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Conditional Column",{{"Year", Int64.Type}, {"Month No.", Int64.Type}}),
+				    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Date", each #date([Year],[#"Month No."],1)),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Date", type date}}),
+				    #"Filtered Hidden Files1" = Table.SelectRows(#"Changed Type1", each [Attributes]?[Hidden]? <> true),
+				    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File (2)", each #"Transform File (2)"([Content])),
+				    #"Removed Other Columns1" = Table.SelectColumns(#"Invoke Custom Function1",{"Date", "Transform File (2)"}),
+				    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File (2)", Table.ColumnNames(#"Transform File (2)"(#"Sample File (2)"))),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Month", type any}, {"Project Location", type text}, {"Category Type", type text}, {"Hours", type number}}),
+				    #"Added Custom2" = Table.AddColumn(#"Changed Type2", "Total Hours", each [Hours]+8),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Added Custom2",{{"Total Hours", type number}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type3",{"Month", "Hours"}),
+				    #"Removed Other Columns2" = Table.SelectColumns(#"Removed Columns",{"Category Type", "Project Location"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns2")
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

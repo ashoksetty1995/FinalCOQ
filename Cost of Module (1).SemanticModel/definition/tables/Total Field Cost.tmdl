@@ -1,0 +1,85 @@
+table 'Total Field Cost'
+	lineageTag: 5dfe88ff-05e0-48db-9472-7ca5bb8e3120
+
+	column Date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 6afd2ac6-c4e8-4ba6-9e07-97d43e077850
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Project Location'
+		dataType: string
+		lineageTag: 76a6bc2a-fe3b-4ab3-abef-dc99c8c7bba0
+		summarizeBy: none
+		sourceColumn: Project Location
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category Type'
+		dataType: string
+		lineageTag: f0007965-738e-4d2c-aa0a-64b4d4abef4a
+		summarizeBy: none
+		sourceColumn: Category Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Hours'
+		dataType: double
+		lineageTag: 72279443-6835-426b-8d27-877700ec0eab
+		summarizeBy: sum
+		sourceColumn: Total Hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Rate
+		dataType: int64
+		formatString: 0
+		lineageTag: 9b0063f7-031f-4173-a0f2-08542bf66e6e
+		summarizeBy: sum
+		sourceColumn: Rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Field Cost'
+		dataType: double
+		lineageTag: c7dabef9-ef1e-42ba-ab1b-0c5adcea7355
+		summarizeBy: sum
+		sourceColumn: Field Cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Month
+		dataType: string
+		lineageTag: 4d890e40-1261-41b0-8b1e-276c6fd9fbcc
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Total Field Cost' = m
+		mode: import
+		queryGroup: 'Field Cost'
+		source =
+				let
+				    Source = Table.Combine({FieldCY, FieldPY, #"Field Prior Year"}),
+				    #"Trimmed Text" = Table.TransformColumns(Source,{{"Category Type", Text.Trim, type text}, {"Project Location", Text.Trim, type text}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Trimmed Text", {"Category Type"}, #"Conversion Rate", {"Category Type"}, "Conversion Rate", JoinKind.LeftOuter),
+				    #"Expanded Conversion Rate" = Table.ExpandTableColumn(#"Merged Queries", "Conversion Rate", {"Rate"}, {"Rate"}),
+				    #"Added Custom" = Table.AddColumn(#"Expanded Conversion Rate", "Field Cost", each [Total Hours]*[Rate]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"Field Cost", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,42 @@
+table 'CategoryName (Prior Vs PY)'
+	lineageTag: ed737724-335b-4c9f-a358-1edb4bc54c68
+
+	column YearWiseNames
+		dataType: string
+		lineageTag: f287f74d-9faf-4f19-b37c-1722520caf61
+		summarizeBy: none
+		sourceColumn: YearWiseNames
+
+		annotation SummarizationSetBy = Automatic
+
+	column CategoryName
+		dataType: string
+		lineageTag: a4731074-a0ef-42e8-8376-1e262a210b9a
+		summarizeBy: none
+		sourceColumn: CategoryName
+		sortByColumn: Index
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Index
+		dataType: int64
+		formatString: 0
+		lineageTag: 36699400-7c22-4a36-b798-0e094cec6fc9
+		summarizeBy: sum
+		sourceColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'CategoryName (Prior Vs PY)' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WcstMzUnRDSjKzC+KTE0sUtKBiABpQ6VYHbh8JIaES2pxZnoeik6IEJBhhKIiElMqOLkosQBFL1gESBsjy0eiSsQCAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [YearWiseNames = _t, CategoryName = _t, Index = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"YearWiseNames", type text}, {"CategoryName", type text}, {"Index", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

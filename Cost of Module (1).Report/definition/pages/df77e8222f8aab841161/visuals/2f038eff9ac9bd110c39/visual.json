@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "2f038eff9ac9bd110c39",
+  "position": {
+    "x": 590.51546391752584,
+    "y": 80,
+    "z": 3000,
+    "height": 55.257731958762889,
+    "width": 361.23711340206194,
+    "tabOrder": 4000
+  },
+  "visualGroup": {
+    "displayName": "Data Navigation",
+    "groupMode": "ScaleMode"
+  },
+  "isHidden": true
+}

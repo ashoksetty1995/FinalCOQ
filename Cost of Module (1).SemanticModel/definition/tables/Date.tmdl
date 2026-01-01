@@ -1,0 +1,67 @@
+table Date
+	lineageTag: 3844aca7-d573-4fdd-834c-15d38f2b0feb
+
+	column Date
+		formatString: General Date
+		lineageTag: ccd05532-397a-4445-b2c2-fe1aad9a5165
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Calendar[Date]
+
+		variation Variation
+			isDefault
+			relationship: f227cc9a-3c37-4906-aabf-3fcbbf51771e
+			defaultHierarchy: LocalDateTable_b3e74872-d6bf-43d1-8dc1-10a40a61f719.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: 3cbcd0a5-3180-4ba8-897b-d39b3ffa21e5
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: Calendar[Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month No.'
+		formatString: 0
+		lineageTag: a239589a-d6cf-43ea-a9a3-01fa90ea11e2
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: Calendar[Month No.]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month = FORMAT('Date'[Date],"MMMM")
+		lineageTag: 4b4f4755-95bf-4169-9396-94920067eb7f
+		summarizeBy: none
+		sortByColumn: 'Month No.'
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthName
+		lineageTag: ad50b89f-db69-4fe6-9860-e871a39a82bb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Calendar[MonthName]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is CY' =
+			
+			Var MaxYear = CALCULATE(MAX('Date'[Year]),ALL('Date'))
+			RETURN
+			IF('Date'[Year]=MaxYear,1,0)
+		formatString: 0
+		lineageTag: 22f08d82-8ba5-41c1-8c56-20ee04cb8637
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Date = calculated
+		mode: import
+		source = 'Calendar'
+
+	annotation PBI_Id = e8598a805345487aa4476758363f2019
+

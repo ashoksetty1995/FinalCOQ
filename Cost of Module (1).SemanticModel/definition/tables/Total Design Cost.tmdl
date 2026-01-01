@@ -1,0 +1,445 @@
+table 'Total Design Cost'
+	lineageTag: fe32abef-4d17-44e8-9924-ea5840e85256
+
+	measure CY_Design_Cost =
+			
+			CALCULATE(
+			    TOTALMTD(SUM('Total Design Cost'[Design Cost]),
+			    'Calendar'[Date])
+			    ,
+			    'Calendar'[Year]=SELECTEDVALUE('Calendar'[Year],CALCULATE(MAX('Calendar'[Year]),ALL('Calendar'))))
+		displayFolder: CY Cost KPI
+		lineageTag: a6d41827-8762-481f-bc43-61df9eaf42c8
+
+		formatStringDefinition =
+				var a = [CY_Design_Cost]
+				RETURN
+				SWITCH(
+				    TRUE(),
+				    a<1000,"0",
+				    a<1000000,"#,.0K",
+				    a<1000000000,"#,,.0M",
+				    a>1000000000,"#,,,.0B")
+
+	measure CY_Field_Cost =
+			
+			CALCULATE(
+			    TOTALMTD(
+			        SUM('Total Field Cost'[Field Cost]),
+			        'Calendar'[Date])
+			        ,
+			        'Calendar'[Year]=SELECTEDVALUE('Calendar'[Year],CALCULATE(MAX('Calendar'[Year]),ALL('Calendar'))))
+		displayFolder: CY Cost KPI
+		lineageTag: a4e25e27-3141-4dc9-9196-ed9f1c84397d
+
+		formatStringDefinition =
+				var a = [CY_Field_Cost]
+				RETURN
+				SWITCH(
+				    TRUE(),
+				    a<1000,"0",
+				    a<1000000,"#,.0K",
+				    a<1000000000,"#,,.0M",
+				    a>1000000000,"#,,,.0B")
+
+	measure CY_Scrap_Cost =
+			
+			CALCULATE(
+			    TOTALMTD(
+			        SUM('Srap Total Cost'[Scrap Cost]),
+			        'Calendar'[Date])
+			        ,
+			        'Calendar'[Year]=SELECTEDVALUE('Calendar'[Year],CALCULATE(MAX('Calendar'[Year]),ALL('Calendar'))))
+		displayFolder: CY Cost KPI
+		lineageTag: f4ea41aa-f3f6-458d-b517-7f216b9cc04b
+
+		formatStringDefinition =
+				var a = [CY_Scrap_Cost]
+				RETURN
+				SWITCH(
+				    TRUE(),
+				    a<1000,"0",
+				    a<1000000,"#,.0K",
+				    a<1000000000,"#,,.0M",
+				    a>1000000000,"#,,,.0B")
+
+	measure CY_Total =
+			
+			[CY_Design_Cost]+[CY_Field_Cost]+[CY_Scrap_Cost]
+		displayFolder: CY Cost KPI
+		lineageTag: 12e51ed1-27ae-4f1f-bc6e-8d1120a23488
+
+		formatStringDefinition =
+				Var a = [CY_Total]
+				RETURN
+				SWITCH(
+				    TRUE(),
+				    a<1000,"0",
+				    a<1000000,"#,.0K",
+				    a<1000000000,"#,,.0M",
+				    a>=1000000000,"#,,,.0B")
+
+	measure PY_Design_Cost =
+			
+			Var _PreviousYear = CALCULATE(MAX('Calendar'[Year]),ALL('Calendar'[Date]))-1
+			RETURN
+			CALCULATE(
+			    TOTALMTD(SUM('Total Design Cost'[Design Cost]),'Calendar'[Date]),
+			    'Calendar'[Year]=SELECTEDVALUE('Calendar'[Year],_PreviousYear))
+		displayFolder: PY Cost KPI
+		lineageTag: c4c04685-82cd-4240-931d-f57b63186851
+
+		formatStringDefinition =
+				var a = [PY_Design_Cost]
+				RETURN
+				SWITCH(
+				    TRUE(),
+				    a<1000,"0",
+				    a<1000000,"#,.0K",
+				    a<1000000000,"#,,.0M",
+				    a>1000000000,"#,,,.0B")
+
+	measure PY_Field_Cost =
+			
+			Var _PreviousYear = CALCULATE(MAX('Calendar'[Year]),ALL('Calendar'[Date]))-1
+			RETURN
+			CALCULATE(
+			    TOTALMTD(SUM('Total Field Cost'[Field Cost]),'Calendar'[Date]),
+			    'Calendar'[Year]=SELECTEDVALUE('Calendar'[Year],_PreviousYear))
+		displayFolder: PY Cost KPI
+		lineageTag: 9bbbea68-fcac-4754-b6a7-00879a9dd42c
+
+		formatStringDefinition =
+				var a = [PY_Field_Cost]
+				RETURN
+				SWITCH(
+				    TRUE(),
+				    a<1000,"0",
+				    a<1000000,"#,.0K",
+				    a<1000000000,"#,,.0M",
+				    a>1000000000,"#,,,.0B")
+
+	measure PY_Scrap_Cost =
+			
+			Var _PreviousYear = CALCULATE(MAX('Calendar'[Year]),ALL('Calendar'[Date]))-1
+			RETURN
+			CALCULATE(
+			    TOTALMTD(SUM('Srap Total Cost'[Scrap Cost]),'Calendar'[Date]),
+			    'Calendar'[Year]=SELECTEDVALUE('Calendar'[Year],_PreviousYear))
+		displayFolder: PY Cost KPI
+		lineageTag: b72d1300-1373-4e3c-9717-74c71e33ac72
+
+		formatStringDefinition =
+				var a = [PY_Scrap_Cost]
+				RETURN
+				SWITCH(
+				    TRUE(),
+				    a<1000,"0",
+				    a<1000000,"#,.0K",
+				    a<1000000000,"#,,.0M",
+				    a>1000000000,"#,,,.0B")
+
+	measure PY_Total_Cost =
+			
+			[PY_Design_Cost]+[PY_Field_Cost]+[PY_Scrap_Cost]
+		displayFolder: PY Cost KPI
+		lineageTag: cf9ec07b-2ae3-4aba-aa5c-2e4b1e34860b
+
+		formatStringDefinition =
+				Var a = [PY_Total_Cost]
+				RETURN
+				SWITCH(
+				    TRUE(),
+				    a<1000,"0",
+				    a<1000000,"#,.0K",
+				    a<1000000000,"#,,.0M",
+				    a>=1000000000,"#,,,.0B")
+
+	measure CY_Total_Cost = ```
+			
+			Var MaxYear = CALCULATE(max('Date'[Year]),ALL('Date'))
+			RETURN
+			CALCULATE(
+			    [CY_Total],
+			    FILTER(
+			        'Calendar',
+			        MAX('Calendar'[Date])<=MAX('Date'[Date]) 
+			        &&
+			        'Calendar'[Year]=MaxYear))
+			
+			```
+		displayFolder: CY Cost KPI
+		lineageTag: 99e3004a-1a9f-485c-8b88-a28a27d2b933
+
+		formatStringDefinition =
+				var a = [CY_Total_Cost]
+				RETURN
+				SWITCH(
+				    TRUE(),
+				    a<1000,"0",
+				    a<1000000,"#,.0K",
+				    a<1000000000,"#,,.0M",
+				    a>1000000000,"#,,,.0B")
+
+	measure TotalCostByCategory = ```
+			
+			Var a = [PY_Field_Cost]
+			Var b = [CY_Field_Cost]
+			Var c = [PY_Design_Cost]
+			Var d = [CY_Design_Cost]
+			Var e = [PY_Scrap_Cost]
+			Var f = [CY_Scrap_Cost]
+			RETURN
+			SWITCH(
+			    MAXX(
+			        CategoryNames,
+			        CategoryNames[YearWiseNames]),
+			    "Field-PY",a,
+			    "Field-CY",b,
+			    "Design-PY",c,
+			    "Design-CY",d,
+			    "Scrap-PY",e,
+			    "Scrap-CY",f)
+			    
+			```
+		displayFolder: Category KPI
+		lineageTag: 278067b0-0e72-4f36-83f8-4093da31344c
+
+		formatStringDefinition =
+				var a = [TotalCostByCategory]
+				RETURN
+				SWITCH(
+				    TRUE(),
+				    a<1000,"0",
+				    a<1000000,"#,.0K",
+				    a<1000000000,"#,,.0M",
+				    a>1000000000,"#,,,.0B")
+
+	measure 'Trend Title' = ```
+			
+			"YTD Actual Cost @" &
+			CALCULATE(
+			    YEAR(max('Calendar'[Date])),ALL('Calendar'))-1 & " Vs "&
+			CALCULATE(
+			    YEAR(max('Calendar'[Date])),ALL('Calendar')) & " by Month" 
+			```
+		displayFolder: Dynamic Title
+		lineageTag: 3e4b9bcb-e57d-4a64-9453-1c58cabd17cb
+
+	measure 'Legend CY' = CALCULATE(MAX('Calendar'[Year]),ALL('Calendar'))
+		formatString: 0
+		displayFolder: Legend KPI
+		lineageTag: 8bd28884-248b-436d-931a-8eebf84637a3
+
+	measure 'Legend PY' = CALCULATE(MAX('Calendar'[Year]),ALL('Calendar'))-1
+		formatString: 0
+		displayFolder: Legend KPI
+		lineageTag: e013064f-5bee-4e5e-9d57-a0da792b44fb
+
+	measure 'Category Title' =
+			
+			"YTD Actual Cost @ Upto "&
+			SELECTEDVALUE('Calendar'[MonthName])&" "&
+			CALCULATE(
+			    YEAR(MAX('Calendar'[Date])),ALL('Calendar'))-1 &" Vs "&
+			CALCULATE(
+			    YEAR(MAX('Calendar'[Date])),ALL('Calendar'))&
+			" by Category"
+		displayFolder: Dynamic Title
+		lineageTag: f34f7c3e-4320-4b5c-ae4d-ce557ea0c429
+
+	measure PriorYear_Design_Cost =
+			
+			Var _PriorYear = CALCULATE(MAX('Calendar'[Year]),ALL('Calendar'[Date]))-2
+			RETURN
+			CALCULATE(
+			    TOTALMTD(SUM('Total Design Cost'[Design Cost]),'Calendar'[Date]),
+			    'Calendar'[Year]=SELECTEDVALUE('Calendar'[Year],_PriorYear))
+		displayFolder: Prior Year Cost KPI
+		lineageTag: 63f5b5d1-7517-4bb9-beb7-a921d4f8ac68
+
+		formatStringDefinition =
+				var a = [PriorYear_Design_Cost]
+				RETURN
+				SWITCH(
+				    TRUE(),
+				    a<1000,"0",
+				    a<1000000,"#,.0K",
+				    a<1000000000,"#,,.0M",
+				    a>1000000000,"#,,,.0B")
+
+	measure PriorYear_Field_Cost =
+			
+			Var _PriorYear = CALCULATE(MAX('Calendar'[Year]),ALL('Calendar'[Date]))-2
+			RETURN
+			CALCULATE(
+			    TOTALMTD(SUM('Total Field Cost'[Field Cost]),'Calendar'[Date]),
+			    'Calendar'[Year]=SELECTEDVALUE('Calendar'[Year],_PriorYear))
+		displayFolder: Prior Year Cost KPI
+		lineageTag: b5b29223-f4c4-4205-bb46-d961bff3d8cc
+
+		formatStringDefinition =
+				var a = [PriorYear_Field_Cost]
+				RETURN
+				SWITCH(
+				    TRUE(),
+				    a<1000,"0",
+				    a<1000000,"#,.0K",
+				    a<1000000000,"#,,.0M",
+				    a>1000000000,"#,,,.0B")
+
+	measure PriorYear_Scrap_Cost =
+			
+			Var _PriorYear = CALCULATE(MAX('Calendar'[Year]),ALL('Calendar'[Date]))-2
+			RETURN
+			CALCULATE(
+			    TOTALMTD(SUM('Srap Total Cost'[Scrap Cost]),'Calendar'[Date]),
+			    'Calendar'[Year]=SELECTEDVALUE('Calendar'[Year],_PriorYear))
+		displayFolder: Prior Year Cost KPI
+		lineageTag: e30940dd-2953-4e13-9ce8-a25a3d24ca45
+
+		formatStringDefinition =
+				var a = [PriorYear_Scrap_Cost]
+				RETURN
+				SWITCH(
+				    TRUE(),
+				    a<1000,"0",
+				    a<1000000,"#,.0K",
+				    a<1000000000,"#,,.0M",
+				    a>1000000000,"#,,,.0B")
+
+	measure PriorYear_Total_Cost =
+			
+			[PriorYear_Design_Cost]+[PriorYear_Field_Cost]+[PriorYear_Scrap_Cost]
+		displayFolder: Prior Year Cost KPI
+		lineageTag: 3919122e-ce49-475d-9cd4-d87ac30543e9
+
+		formatStringDefinition =
+				var a = [PriorYear_Total_Cost]
+				RETURN
+				SWITCH(
+				    TRUE(),
+				    a<1000,"0",
+				    a<1000000,"#,.0K",
+				    a<1000000000,"#,,.0M",
+				    a>1000000000,"#,,,.0B")
+
+	measure 'TotalCostByCategory (Prior Vs PY)' =
+			
+			Var a = [PriorYear_Field_Cost]
+			Var b = [PY_Field_Cost]
+			Var c = [PriorYear_Design_Cost]
+			Var d = [PY_Design_Cost]
+			Var e = [PriorYear_Scrap_Cost]
+			Var f = [PY_Scrap_Cost]
+			RETURN
+			SWITCH(
+			    MAXX(
+			        'CategoryName (Prior Vs PY)',
+			        'CategoryName (Prior Vs PY)'[YearWiseNames]),
+			    "Field-PriorYear",a,
+			    "Field-PY",b,
+			    "Design-PriorYear",c,
+			    "Design-PY",d,
+			    "Scrap-PriorYear",e,
+			    "Scrap-PY",f)
+		displayFolder: Category KPI
+		lineageTag: 46cd54a0-0cc5-4b96-84a0-3b39e498ce4d
+
+		formatStringDefinition =
+				var a = [TotalCostByCategory (Prior Vs PY)]
+				RETURN
+				SWITCH(
+				    TRUE(),
+				    a<1000,"0",
+				    a<1000000,"#,.0K",
+				    a<1000000000,"#,,.0M",
+				    a>1000000000,"#,,,.0B")
+
+	measure 'Legend PriorYear' = CALCULATE(MAX('Calendar'[Year]),ALL('Calendar'))-2
+		formatString: 0
+		displayFolder: Legend KPI
+		lineageTag: 85a37fcc-b35a-4f9b-a99d-6c1655094259
+
+	column Date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 43397fb2-9bde-4175-be26-f863f7c04ffa
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Project Location'
+		dataType: string
+		lineageTag: ea699876-b8fb-4fd9-9f68-3203b7d59e28
+		summarizeBy: none
+		sourceColumn: Project Location
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category Type'
+		dataType: string
+		lineageTag: b85f9dd9-8986-449d-8276-0fd79094707a
+		summarizeBy: none
+		sourceColumn: Category Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Hours'
+		dataType: double
+		lineageTag: 0c46e7b1-eb7b-467f-bbdc-53be105c7c74
+		summarizeBy: sum
+		sourceColumn: Total Hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Rate
+		dataType: int64
+		formatString: 0
+		lineageTag: 5d887c11-c827-461a-b135-ab3586055205
+		summarizeBy: sum
+		sourceColumn: Rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Design Cost'
+		dataType: double
+		lineageTag: 4e5d3dd4-a215-4f3f-9d97-02440be458b9
+		summarizeBy: sum
+		sourceColumn: Design Cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Month
+		dataType: string
+		lineageTag: c0cbc5bd-a881-4e95-be12-cf3151e78eeb
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Total Design Cost' = m
+		mode: import
+		queryGroup: 'Design Cost'
+		source =
+				let
+				    Source = Table.Combine({DesignCY, DesignPY, #"Design Prior Year"}),
+				    #"Trimmed Text" = Table.TransformColumns(Source,{{"Project Location", Text.Trim, type text}, {"Category Type", Text.Trim, type text}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Trimmed Text", {"Category Type"}, #"Conversion Rate", {"Category Type"}, "Conversion Rate", JoinKind.LeftOuter),
+				    #"Expanded Conversion Rate" = Table.ExpandTableColumn(#"Merged Queries", "Conversion Rate", {"Rate"}, {"Rate"}),
+				    #"Inserted Multiplication" = Table.AddColumn(#"Expanded Conversion Rate", "Multiplication", each [Total Hours] * [Rate], type number),
+				    #"Renamed Columns" = Table.RenameColumns(#"Inserted Multiplication",{{"Multiplication", "Design Cost"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
